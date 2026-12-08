@@ -5,7 +5,7 @@ Directory. Real attacks are run against a Windows domain, the resulting
 telemetry is collected with Sysmon and Windows auditing, and detections are
 written as Sigma rules, deployed to Wazuh, and validated automatically.
 
-> **Status:** In progress. Lab and logging are complete; four detections are validated.
+> **Status:** In progress. Lab and logging are complete; five detections are validated.
 
 ## Scenario
 
@@ -32,7 +32,7 @@ domain. The goal of the project is to detect each step of that attack chain.
 
 | Technique | MITRE ATT&CK | Primary telemetry | Detection |
 |---|---|---|---|
-| Password spraying | T1110.003 | 4625, 4771 | Planned |
+| Password spraying | T1110.003 | 4771 (status 0x18) | Validated |
 | Kerberoasting | T1558.003 | 4769 (RC4, 0x17) | Validated |
 | AS-REP roasting | T1558.004 | 4768 (pre-auth type 0) | Validated |
 | Suspicious account creation | T1136.002 | 4720 | Validated |
@@ -70,6 +70,21 @@ The tests generate the Kerberos events with built-in Windows commands, not roast
 ![Wazuh alerts for the Kerberos detections](docs/screenshots/04-kerberos-detections.webp)
 
 Limitation: rule 100120 keys on RC4. A roasting attempt that requests AES tickets would not trigger it.
+
+### Password spraying
+
+This is a correlation rule: it fires when one source fails with a wrong password against 5 or more different accounts within 5 minutes.
+
+Test: `runas` with a wrong password for several lab users, one after another. The alert fired on the fifth account.
+
+| Rule | Level | Alert | Sigma source |
+|---|---|---|---|
+| 100140 | 5 | Wrong password for one account (building block) | [win_security_password_spray.yml](detections/sigma/win_security_password_spray.yml) |
+| 100141 | 12 | Password spraying from one source | same file, correlation rule |
+
+![Wazuh alerts for password spraying](docs/screenshots/05-password-spray-detection.webp)
+
+Limitations: attempts spread over more than 5 minutes stay under the threshold, and only Kerberos failures (4771) are covered, not NTLM (4776).
 
 ## Phases
 
