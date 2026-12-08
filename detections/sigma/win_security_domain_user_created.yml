@@ -1,0 +1,23 @@
+title: Domain User Account Created
+id: 7c1e4b52-3f0a-4d8e-9a61-2b5d8c0f4e17
+status: experimental
+description: >
+  A new user account was created in Active Directory. Attackers create accounts
+  to keep access. Review who created it and whether a request exists.
+references:
+    - https://attack.mitre.org/techniques/T1136/002/
+author: Talha Yilmaz
+date: 2026-12-07
+tags:
+    - attack.persistence
+    - attack.t1136.002
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4720
+    condition: selection
+falsepositives:
+    - Normal employee onboarding by IT
+level: medium

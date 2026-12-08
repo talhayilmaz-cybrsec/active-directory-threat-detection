@@ -1,0 +1,35 @@
+title: Member Added To Privileged Active Directory Group
+id: b94a0d6f-8c21-4a77-8f3e-6d1b2a9c5e40
+status: experimental
+description: >
+  A member was added to a high-privilege group (Domain Admins, Enterprise
+  Admins, Schema Admins, built-in Administrators) or to the lab's IT Admins.
+references:
+    - https://attack.mitre.org/techniques/T1098/
+author: Talha Yilmaz
+date: 2026-12-07
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection_event:
+        EventID:
+            - 4728    # global group
+            - 4732    # domain local group
+            - 4756    # universal group
+    selection_sid:
+        TargetSid|endswith:
+            - '-512'       # Domain Admins
+            - '-518'       # Schema Admins
+            - '-519'       # Enterprise Admins
+            - '-32-544'    # Administrators
+    selection_name:
+        TargetUserName: 'IT Admins'
+    condition: selection_event and (selection_sid or selection_name)
+falsepositives:
+    - Approved administrator onboarding
+level: high
