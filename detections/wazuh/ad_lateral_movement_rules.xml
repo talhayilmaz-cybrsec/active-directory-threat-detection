@@ -1,0 +1,24 @@
+<!-- Wazuh equivalents of the lateral movement Sigma rules -->
+<group name="windows,ad_lab,">
+
+  <rule id="100160" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4697$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <description>AD lab: service $(win.eventdata.serviceName) installed by $(win.eventdata.subjectUserName) (possible PsExec-style movement)</description>
+    <mitre>
+      <id>T1021.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="100161" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)WmiPrvSE\.exe$</field>
+    <description>AD lab: process started through WMI: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1047</id>
+    </mitre>
+  </rule>
+
+</group>

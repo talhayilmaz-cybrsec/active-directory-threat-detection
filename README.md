@@ -1,11 +1,11 @@
 # Active Directory Threat Detection
 
 A home lab for detection engineering against identity-based attacks in Active
-Directory. Real attacks are run against a Windows domain, the resulting
-telemetry is collected with Sysmon and Windows auditing, and detections are
-written as Sigma rules, deployed to Wazuh, and validated automatically.
+Directory. A Windows domain sends Windows audit and Sysmon telemetry to Wazuh,
+detections are written as Sigma rules with Wazuh equivalents, and each technique
+is validated by generating its events in the lab and confirming the alert.
 
-> **Status:** In progress. Lab and logging are complete; six of seven detections are validated.
+> **Status:** All seven detections are validated. Automated testing is future work.
 
 ## Scenario
 
@@ -13,10 +13,14 @@ written as Sigma rules, deployed to Wazuh, and validated automatically.
 workstation (WS01), for example through phishing, and uses it to attack the
 domain. The goal of the project is to detect each step of that attack chain.
 
+Test activity is generated with built-in Windows commands (`klist`, `runas`,
+`repadmin`, `sc.exe`, CIM), not attack tools. Lateral movement runs from WS01;
+the other tests run on DC01.
+
 ## Architecture
 
 ```
-          VirtualBox NAT Network "ADLab"  10.10.10.0/24 (isolated)
+          VirtualBox NAT Network "ADLab"  10.10.10.0/24 (private)
  ┌──────────────────────────────────────────────────────────────────┐
  │  DC01   Windows Server 2025   10.10.10.10   Domain Controller     │
  │                                             AD DS + DNS           │
@@ -37,7 +41,7 @@ domain. The goal of the project is to detect each step of that attack chain.
 | AS-REP roasting | T1558.004 | 4768 (pre-auth type 0) | Validated |
 | Suspicious account creation | T1136.002 | 4720 | Validated |
 | Privileged group membership change | T1098 | 4728, 4732, 4756 | Validated |
-| Lateral movement (PsExec / WMI) | T1021.002 | 4624 type 3, 7045, Sysmon 1 | Planned |
+| Lateral movement (remote service, WMI) | T1021.002, T1047 | 4697, 4688 | Validated |
 | DCSync | T1003.006 | 4662 (replication GUIDs) | Validated |
 
 ## Results
@@ -100,34 +104,44 @@ Test: `repadmin /showchanges` run as `Administrator`, which uses the same replic
 
 Limitations: directory sync service accounts need an exclusion, and replication performed with a compromised computer account is not flagged.
 
+### Lateral movement
+
+Test: from WS01, `sc.exe` created and deleted a service on DC01, then `Invoke-CimMethod` started a process there through WMI.
+
+| Rule | Level | Alert | Sigma source |
+|---|---|---|---|
+| 100160 | 12 | Service installed by a user account | [win_security_service_installed_by_user.yml](detections/sigma/win_security_service_installed_by_user.yml) |
+| 100161 | 10 | Process started through WMI | [win_security_wmi_process_creation.yml](detections/sigma/win_security_wmi_process_creation.yml) |
+
+![Wazuh alerts for all validated detections](docs/screenshots/07-lateral-movement-detection.webp)
+
+Limitation: neither event records the source host. To confirm the activity came over the network, correlate with the 4624 type 3 logon.
+
 ## Phases
 
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Lab build: VMs, domain, users, intentional misconfigurations | Done |
 | 2 | Logging: Advanced Audit Policy, PowerShell logging, Sysmon, Wazuh agents | Done |
-| 3 | Attack simulation from WS01 (Atomic Red Team, PowerShell tooling) | Planned |
-| 4 | Detections: Sigma rules as source of truth, Wazuh rule equivalents | In progress |
-| 5 | Validation: automated attack-to-alert tests, false positive tuning, ATT&CK coverage matrix | Planned |
-| 6 | Results, documentation, teardown | Planned |
+| 3 | Test activity for each technique with built-in Windows commands | Done |
+| 4 | Detections: Sigma rules as source of truth, Wazuh rule equivalents | Done |
+| 5 | Automated attack-to-alert tests and false positive tuning | Future work |
 
 ## Repository layout
 
 ```
 lab/           Build scripts for DC01, WS01 and the Wazuh server
-logging/       Audit policy and Sysmon configuration
-attacks/       Attack simulation scripts and notes
+logging/       Audit policy, Sysmon, agent and replication auditing scripts
 detections/
   sigma/       Sigma rules (source of truth)
   wazuh/       Wazuh rule equivalents
-validation/    Automated detection tests
-docs/          Write-ups and screenshots
+docs/          Screenshots
 ```
 
 ## Disclaimer
 
 Everything in this repository is intended for an isolated lab that you own.
-Do not run the attack simulations against systems you are not authorized to
+Do not run the tests against systems you are not authorized to
 test.
 
 ## Author
