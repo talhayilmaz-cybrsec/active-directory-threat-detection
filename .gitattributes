@@ -1,0 +1,5 @@
+# Shell scripts run on Linux and must keep LF line endings
+*.sh text eol=lf
+
+# PowerShell scripts run on Windows
+*.ps1 text eol=crlf
