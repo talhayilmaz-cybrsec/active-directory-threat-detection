@@ -1,0 +1,31 @@
+title: Directory Replication Requested By A Non Domain Controller Account
+id: 6b0e9d83-2a4f-47c1-8e5b-c31f7a9d0264
+status: experimental
+description: >
+  An account that is not a computer account used a directory replication right.
+  Domain controllers replicate with their machine accounts, so a user account
+  doing this can indicate DCSync.
+references:
+    - https://attack.mitre.org/techniques/T1003/006/
+author: Talha Yilmaz
+date: 2026-12-07
+tags:
+    - attack.credential-access
+    - attack.t1003.006
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4662
+        Properties|contains:
+            - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+            - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+            - '89e95b76-444d-4c62-991a-0facbeda640c'
+    filter_computer_accounts:
+        SubjectUserName|endswith: '$'
+    condition: selection and not filter_computer_accounts
+falsepositives:
+    - Directory synchronization service accounts such as Microsoft Entra Connect
+    - Administrators running replication diagnostics
+level: critical

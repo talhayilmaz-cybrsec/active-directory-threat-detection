@@ -5,7 +5,7 @@ Directory. Real attacks are run against a Windows domain, the resulting
 telemetry is collected with Sysmon and Windows auditing, and detections are
 written as Sigma rules, deployed to Wazuh, and validated automatically.
 
-> **Status:** In progress. Lab and logging are complete; five detections are validated.
+> **Status:** In progress. Lab and logging are complete; six of seven detections are validated.
 
 ## Scenario
 
@@ -38,7 +38,7 @@ domain. The goal of the project is to detect each step of that attack chain.
 | Suspicious account creation | T1136.002 | 4720 | Validated |
 | Privileged group membership change | T1098 | 4728, 4732, 4756 | Validated |
 | Lateral movement (PsExec / WMI) | T1021.002 | 4624 type 3, 7045, Sysmon 1 | Planned |
-| DCSync | T1003.006 | 4662 (replication GUIDs) | Planned |
+| DCSync | T1003.006 | 4662 (replication GUIDs) | Validated |
 
 ## Results
 
@@ -85,6 +85,20 @@ Test: `runas` with a wrong password for several lab users, one after another. Th
 ![Wazuh alerts for password spraying](docs/screenshots/05-password-spray-detection.webp)
 
 Limitations: attempts spread over more than 5 minutes stay under the threshold, and only Kerberos failures (4771) are covered, not NTLM (4776).
+
+### DCSync
+
+Audit policy alone does not log replication requests. [Enable-ReplicationAuditing.ps1](logging/Enable-ReplicationAuditing.ps1) adds the required audit entry (SACL) on the domain root. The rule then flags replication requested by any account that is not a computer account.
+
+Test: `repadmin /showchanges` run as `Administrator`, which uses the same replication right without extracting any secrets.
+
+| Rule | Level | Alert | Sigma source |
+|---|---|---|---|
+| 100150 | 14 | Directory replication by a user account | [win_security_dcsync.yml](detections/sigma/win_security_dcsync.yml) |
+
+![Wazuh alerts for DCSync](docs/screenshots/06-dcsync-detection.webp)
+
+Limitations: directory sync service accounts need an exclusion, and replication performed with a compromised computer account is not flagged.
 
 ## Phases
 
