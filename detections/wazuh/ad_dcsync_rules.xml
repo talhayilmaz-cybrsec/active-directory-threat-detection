@@ -1,0 +1,15 @@
+<!-- Wazuh equivalent of detections/sigma/win_security_dcsync.yml -->
+<group name="windows,ad_lab,">
+
+  <rule id="100150" level="14">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.properties" type="pcre2">(?i)1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <description>AD lab: directory replication requested by $(win.eventdata.subjectUserName) (possible DCSync)</description>
+    <mitre>
+      <id>T1003.006</id>
+    </mitre>
+  </rule>
+
+</group>
