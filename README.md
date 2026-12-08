@@ -5,7 +5,7 @@ Directory. Real attacks are run against a Windows domain, the resulting
 telemetry is collected with Sysmon and Windows auditing, and detections are
 written as Sigma rules, deployed to Wazuh, and validated automatically.
 
-> **Status:** In progress. Lab and logging are complete; the first two detections are validated.
+> **Status:** In progress. Lab and logging are complete; four detections are validated.
 
 ## Scenario
 
@@ -33,8 +33,8 @@ domain. The goal of the project is to detect each step of that attack chain.
 | Technique | MITRE ATT&CK | Primary telemetry | Detection |
 |---|---|---|---|
 | Password spraying | T1110.003 | 4625, 4771 | Planned |
-| Kerberoasting | T1558.003 | 4769 (RC4, 0x17) | Planned |
-| AS-REP roasting | T1558.004 | 4768 (pre-auth type 0) | Planned |
+| Kerberoasting | T1558.003 | 4769 (RC4, 0x17) | Validated |
+| AS-REP roasting | T1558.004 | 4768 (pre-auth type 0) | Validated |
 | Suspicious account creation | T1136.002 | 4720 | Validated |
 | Privileged group membership change | T1098 | 4728, 4732, 4756 | Validated |
 | Lateral movement (PsExec / WMI) | T1021.002 | 4624 type 3, 7045, Sysmon 1 | Planned |
@@ -54,6 +54,22 @@ Test: a disabled account was created on DC01 and added to `IT Admins`. Both rule
 ![Wazuh alerts for account creation and privileged group change](docs/screenshots/03-account-detections.webp)
 
 Rule 100110, which matches built-in privileged groups by SID, has not been tested yet.
+
+### Kerberoasting and AS-REP roasting
+
+The tests generate the Kerberos events with built-in Windows commands, not roasting tools:
+
+- **RC4 service ticket:** `svc_sql` was temporarily limited to RC4, then `klist get` requested a ticket for its SPN.
+- **No pre-authentication:** `runas` requested a ticket for `svc_backup` with a wrong password.
+
+| Rule | Level | Alert | Sigma source |
+|---|---|---|---|
+| 100120 | 12 | RC4 service ticket for `svc_sql` | [win_security_kerberoasting_rc4.yml](detections/sigma/win_security_kerberoasting_rc4.yml) |
+| 100130 | 12 | TGT without pre-authentication for `svc_backup` | [win_security_asrep_no_preauth.yml](detections/sigma/win_security_asrep_no_preauth.yml) |
+
+![Wazuh alerts for the Kerberos detections](docs/screenshots/04-kerberos-detections.webp)
+
+Limitation: rule 100120 keys on RC4. A roasting attempt that requests AES tickets would not trigger it.
 
 ## Phases
 

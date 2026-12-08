@@ -1,0 +1,28 @@
+<!-- Wazuh equivalents of the Kerberos Sigma rules in detections/sigma -->
+<group name="windows,ad_lab,">
+
+  <rule id="100120" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
+    <field name="win.eventdata.status">^0x0$</field>
+    <field name="win.eventdata.serviceName" type="pcre2" negate="yes">\$$|^krbtgt$</field>
+    <description>AD lab: RC4 service ticket for $(win.eventdata.serviceName) requested by $(win.eventdata.targetUserName) (possible Kerberoasting)</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100130" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4768$</field>
+    <field name="win.eventdata.preAuthType">^0$</field>
+    <field name="win.eventdata.status">^0x0$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">\$$</field>
+    <description>AD lab: TGT issued without pre-authentication for $(win.eventdata.targetUserName) (possible AS-REP roasting)</description>
+    <mitre>
+      <id>T1558.004</id>
+    </mitre>
+  </rule>
+
+</group>
