@@ -1,0 +1,37 @@
+# Virtual machines and installation media (never commit)
+*.iso
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.vbox
+*.vbox-prev
+*.ova
+*.ovf
+*.sav
+*.7z
+
+# Secrets and credentials
+.env
+*.kdbx
+*.pfx
+*.key
+secrets/
+credentials*
+
+# Raw log exports (large; commit only small curated samples)
+*.evtx
+!validation/samples/*.evtx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
