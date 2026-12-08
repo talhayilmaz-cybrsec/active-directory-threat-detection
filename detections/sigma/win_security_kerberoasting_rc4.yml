@@ -1,0 +1,30 @@
+title: RC4 Service Ticket Requested For A User Service Account
+id: 3e8a1f27-5c94-4b0e-a7d2-9f6c4e1b8a53
+status: experimental
+description: >
+  A Kerberos service ticket with RC4 encryption (0x17) was issued for a service
+  that runs under a user account. RC4 tickets are much easier to crack offline,
+  so tools used for Kerberoasting ask for them.
+references:
+    - https://attack.mitre.org/techniques/T1558/003/
+author: Talha Yilmaz
+date: 2026-12-07
+tags:
+    - attack.credential-access
+    - attack.t1558.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        TicketEncryptionType: '0x17'
+        Status: '0x0'
+    filter_computer_accounts:
+        ServiceName|endswith: '$'
+    filter_krbtgt:
+        ServiceName: 'krbtgt'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Legacy applications that only support RC4
+level: high

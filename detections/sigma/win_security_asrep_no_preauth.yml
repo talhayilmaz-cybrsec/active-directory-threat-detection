@@ -1,0 +1,28 @@
+title: Kerberos TGT Issued Without Pre-Authentication
+id: d5b2c904-71ea-4f3b-8c16-a0e9d7f45b28
+status: experimental
+description: >
+  A ticket granting ticket was issued without pre-authentication. Anyone can
+  request such a ticket for an affected account and try to crack it offline
+  (AS-REP roasting).
+references:
+    - https://attack.mitre.org/techniques/T1558/004/
+author: Talha Yilmaz
+date: 2026-12-07
+tags:
+    - attack.credential-access
+    - attack.t1558.004
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        PreAuthType: '0'
+        Status: '0x0'
+    filter_computer_accounts:
+        TargetUserName|endswith: '$'
+    condition: selection and not filter_computer_accounts
+falsepositives:
+    - Accounts that intentionally have pre-authentication disabled
+level: high
