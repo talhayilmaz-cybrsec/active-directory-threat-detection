@@ -5,7 +5,7 @@ Directory. Real attacks are run against a Windows domain, the resulting
 telemetry is collected with Sysmon and Windows auditing, and detections are
 written as Sigma rules, deployed to Wazuh, and validated automatically.
 
-> **Status:** In progress. Lab build and logging are complete; attack simulation is next.
+> **Status:** In progress. Lab and logging are complete; the first two detections are validated.
 
 ## Scenario
 
@@ -35,10 +35,25 @@ domain. The goal of the project is to detect each step of that attack chain.
 | Password spraying | T1110.003 | 4625, 4771 | Planned |
 | Kerberoasting | T1558.003 | 4769 (RC4, 0x17) | Planned |
 | AS-REP roasting | T1558.004 | 4768 (pre-auth type 0) | Planned |
-| Suspicious account creation | T1136.002 | 4720 | Planned |
-| Privileged group membership change | T1098 | 4728, 4732, 4756 | Planned |
+| Suspicious account creation | T1136.002 | 4720 | Validated |
+| Privileged group membership change | T1098 | 4728, 4732, 4756 | Validated |
 | Lateral movement (PsExec / WMI) | T1021.002 | 4624 type 3, 7045, Sysmon 1 | Planned |
 | DCSync | T1003.006 | 4662 (replication GUIDs) | Planned |
+
+## Results
+
+### Account creation and privileged group change
+
+Test: a disabled account was created on DC01 and added to `IT Admins`. Both rules fired within seconds.
+
+| Rule | Level | Alert | Sigma source |
+|---|---|---|---|
+| 100100 | 8 | User account created | [win_security_domain_user_created.yml](detections/sigma/win_security_domain_user_created.yml) |
+| 100111 | 12 | Member added to `IT Admins` | [win_security_privileged_group_member_added.yml](detections/sigma/win_security_privileged_group_member_added.yml) |
+
+![Wazuh alerts for account creation and privileged group change](docs/screenshots/03-account-detections.webp)
+
+Rule 100110, which matches built-in privileged groups by SID, has not been tested yet.
 
 ## Phases
 
@@ -47,7 +62,7 @@ domain. The goal of the project is to detect each step of that attack chain.
 | 1 | Lab build: VMs, domain, users, intentional misconfigurations | Done |
 | 2 | Logging: Advanced Audit Policy, PowerShell logging, Sysmon, Wazuh agents | Done |
 | 3 | Attack simulation from WS01 (Atomic Red Team, PowerShell tooling) | Planned |
-| 4 | Detections: Sigma rules as source of truth, Wazuh rule equivalents | Planned |
+| 4 | Detections: Sigma rules as source of truth, Wazuh rule equivalents | In progress |
 | 5 | Validation: automated attack-to-alert tests, false positive tuning, ATT&CK coverage matrix | Planned |
 | 6 | Results, documentation, teardown | Planned |
 
