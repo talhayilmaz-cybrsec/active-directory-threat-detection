@@ -138,6 +138,12 @@ detections/
 docs/          Screenshots
 ```
 
+## How this was built
+
+I did the hands-on work: setting up the lab, running the tests and verifying the
+alerts in Wazuh. All code in this repository (scripts and detection rules) was
+written by AI.
+
 ## Disclaimer
 
 Everything in this repository is intended for an isolated lab that you own.
